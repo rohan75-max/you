@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - {{ site_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .settings-card {
+            transition: all 0.3s ease;
+        }
+        .settings-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input:checked + .toggle-dot {
+            transform: translateX(100%);
+            background-color: #10B981;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Admin Navigation -->
+    <nav class="bg-gray-800 text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="/admin" class="text-xl font-bold">{{ site_name }} Admin</a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/" class="text-sm hover:text-gray-300" target="_blank">
+                        <i class="fas fa-external-link-alt mr-1"></i> View Site
+                    </a>
+                    <a href="/admin/logout" class="text-sm hover:text-gray-300">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Sidebar and Main Content -->
+    <div class="flex container mx-auto px-4 py-6">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white rounded-lg shadow-sm mr-6 h-fit">
+            <div class="p-4 border-b border-gray-200">
+                <h2 class="font-semibold text-gray-700">Admin Panel</h2>
+            </div>
+            <nav class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="/admin" class="flex items-center p-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md">
+                            <i class="fas fa-tachometer-alt w-5 mr-3"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/products" class="flex items-center p-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md">
+                            <i class="fas fa-tshirt w-5 mr-3"></i>
+                            Products
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/orders" class="flex items-center p-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md">
+                            <i class="fas fa-shopping-bag w-5 mr-3"></i>
+                            Orders
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/payments" class="flex items-center p-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md">
+                            <i class="fas fa-credit-card w-5 mr-3"></i>
+                            Payments
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/coupons" class="flex items-center p-2 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md">
+                            <i class="fas fa-ticket-alt w-5 mr-3"></i>
+                            Coupons
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/settings" class="flex items-center p-2 bg-blue-50 text-blue-600 rounded-md">
+                            <i class="fas fa-cog w-5 mr-3"></i>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <div class="bg-white rounded-lg shadow-sm mb-6">
+                <div class="p-6 border-b border-gray-200">
+                    <h1 class="text-2xl font-bold text-gray-800">Store Settings</h1>
+                    <p class="text-gray-600">Manage your store configuration and preferences</p>
+                </div>
+                
+                <!-- Settings Tabs -->
+                <div class="border-b border-gray-200 px-6">
+                    <nav class="-mb-px flex space-x-8">
+                        <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-blue-500 text-blue-600" data-tab="general">
+                            General
+                        </button>
+                        <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="payment">
+                            Payment
+                        </button>
+                        <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="shipping">
+                            Shipping
+                        </button>
+                        <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="appearance">
+                            Appearance
+                        </button>
+                        <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="seo">
+                            SEO
+                        </button>
+                    </nav>
+                </div>
+                
+                <!-- Settings Form -->
+                <form action="/admin/settings" method="POST" class="p-6">
+                    <!-- General Settings Tab -->
+                    <div id="general" class="tab-content active">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Store Name</label>
+                                <input type="text" name="store_name" value="{{ settings.store_name }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Support Email</label>
+                                <input type="email" name="support_email" value="{{ settings.support_email }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Support Phone</label>
+                                <input type="text" name="support_phone" value="{{ settings.support_phone }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Currency</label>
+                                <select name="currency" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="BDT" {% if settings.currency == 'BDT' %}selected{% endif %}>Bangladeshi Taka (BDT)</option>
+                                    <option value="USD" {% if settings.currency == 'USD' %}selected{% endif %}>US Dollar (USD)</option>
+                                    <option value="EUR" {% if settings.currency == 'EUR' %}selected{% endif %}>Euro (EUR)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Currency Symbol</label>
+                                <input type="text" name="currency_symbol" value="{{ settings.currency_symbol }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Verification SLA</label>
+                                <input type="text" name="verification_sla" value="{{ settings.verification_sla }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <p class="text-xs text-gray-500 mt-1">Estimated time for payment verification (e.g., 2-4 hours)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center mb-6">
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="maintenance_mode" value="on" class="sr-only peer" {% if settings.maintenance_mode %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                <span class="ml-3 text-sm font-medium text-gray-700">Maintenance Mode</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Settings Tab -->
+                    <div id="payment" class="tab-content">
+                        <h3 class="text-lg font-medium text-gray-800 mb-4">Payment Gateway Settings</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">bKash Number</label>
+                                <input type="text" name="payment_bkash_number" value="{{ settings.payment_bkash_number }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nagad Number</label>
+                                <input type="text" name="payment_nagad_number" value="{{ settings.payment_nagad_number }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-md p-4 mb-6">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-yellow-800">Important</h3>
+                                    <div class="mt-2 text-sm text-yellow-700">
+                                        <p>Ensure your payment numbers are correct and active. Customers will send payments to these numbers.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shipping Settings Tab -->
+                    <div id="shipping" class="tab-content">
+                        <h3 class="text-lg font-medium text-gray-800 mb-4">Shipping Methods</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Free Shipping Threshold</label>
+                            <input type="number" name="free_shipping_threshold" value="{{ settings.free_shipping_threshold }}" class="w-full md:w-1/3 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <p class="text-xs text-gray-500 mt-1">Minimum order amount to qualify for free shipping (in {{ settings.currency }})</p>
+                        </div>
+                        
+                        <div id="shipping-methods-container">
+                            {% for method in settings.shipping_methods %}
+                            <div class="shipping-method bg-gray-50 p-4 rounded-md mb-4">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Method Name</label>
+                                        <input type="text" name="shipping_methods[][name]" value="{{ method.name }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Fee ({{ settings.currency }})</label>
+                                        <input type="number" step="0.01" name="shipping_methods[][fee]" value="{{ method.fee }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Delivery Time</label>
+                                        <input type="text" name="shipping_methods[][delivery_time]" value="{{ method.delivery_time }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+                                <button type="button" class="remove-shipping-method text-red-600 text-sm hover:text-red-800">
+                                    <i class="fas fa-trash mr-1"></i> Remove Method
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <button type="button" id="add-shipping-method" class="mt-2 bg-gray-200 text-gray-700 py-2 px-4 rounded-md text-sm hover:bg-gray-300">
+                            <i class="fas fa-plus mr-1"></i> Add Shipping Method
+                        </button>
+                    </div>
+                    
+                    <!-- Appearance Settings Tab -->
+                    <div id="appearance" class="tab-content">
+                        <h3 class="text-lg font-medium text-gray-800 mb-4">Homepage Banners</h3>
+                        
+                        <div id="banners-container" class="mb-6">
+                            {% for banner in settings.homepage_banners %}
+                            <div class="banner bg-gray-50 p-4 rounded-md mb-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Title</label>
+                                        <input type="text" name="banners[][title]" value="{{ banner.title }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Subtitle</label>
+                                        <input type="text" name="banners[][subtitle]" value="{{ banner.subtitle }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Image URL</label>
+                                        <input type="text" name="banners[][image]" value="{{ banner.image }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Link</label>
+                                        <input type="text" name="banners[][link]" value="{{ banner.link }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+                                <button type="button" class="remove-banner text-red-600 text-sm hover:text-red-800">
+                                    <i class="fas fa-trash mr-1"></i> Remove Banner
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <button type="button" id="add-banner" class="mt-2 bg-gray-200 text-gray-700 py-2 px-4 rounded-md text-sm hover:bg-gray-300">
+                            <i class="fas fa-plus mr-1"></i> Add Banner
+                        </button>
+                    </div>
+                    
+                    <!-- SEO Settings Tab -->
+                    <div id="seo" class="tab-content">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">SEO Title</label>
+                            <input type="text" name="seo_title" value="{{ settings.seo_title }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <p class="text-xs text-gray-500 mt-1">Appears in search engine results and browser tabs</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">SEO Description</label>
+                            <textarea name="seo_description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ settings.seo_description }}</textarea>
+                            <p class="text-xs text-gray-500 mt-1">Appears in search engine results below the title</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Open Graph Image URL</label>
+                            <input type="text" name="og_image_url" value="{{ settings.og_image_url }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <p class="text-xs text-gray-500 mt-1">Image displayed when sharing your site on social media</p>
+                        </div>
+                        
+                        <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-info-circle text-blue-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-blue-800">SEO Tips</h3>
+                                    <div class="mt-2 text-sm text-blue-700">
+                                        <ul class="list-disc pl-5 space-y-1">
+                                            <li>Include relevant keywords in your title and description</li>
+                                            <li>Keep titles under 60 characters and descriptions under 160 characters</li>
+                                            <li>Use your brand name in titles for better recognition</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <button type="submit" class="bg-blue-600 text-white py-2 px-6 rounded-md font-medium hover:bg-blue-700 transition">
+                            Save Settings
+                        </button>
+                        <a href="/admin" class="ml-4 bg-gray-200 text-gray-700 py-2 px-6 rounded-md font-medium hover:bg-gray-300 transition">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                // Update active tab button
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('border-blue-500', 'text-blue-600');
+                    btn.classList.add('border-transparent', 'text-gray-500');
+                });
+                button.classList.add('border-blue-500', 'text-blue-600');
+                button.classList.remove('border-transparent', 'text-gray-500');
+                
+                // Show selected tab content
+                const tabId = button.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Add shipping method
+        document.getElementById('add-shipping-method').addEventListener('click', () => {
+            const container = document.getElementById('shipping-methods-container');
+            const newMethod = document.createElement('div');
+            newMethod.className = 'shipping-method bg-gray-50 p-4 rounded-md mb-4';
+            newMethod.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Method Name</label>
+                        <input type="text" name="shipping_methods[][name]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fee (${document.querySelector('select[name="currency"]').value})</label>
+                        <input type="number" step="0.01" name="shipping_methods[][fee]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Delivery Time</label>
+                        <input type="text" name="shipping_methods[][delivery_time]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <button type="button" class="remove-shipping-method text-red-600 text-sm hover:text-red-800">
+                    <i class="fas fa-trash mr-1"></i> Remove Method
+                </button>
+            `;
+            container.appendChild(newMethod);
+            
+            // Add event listener to the remove button
+            newMethod.querySelector('.remove-shipping-method').addEventListener('click', () => {
+                newMethod.remove();
+            });
+        });
+        
+        // Add banner
+        document.getElementById('add-banner').addEventListener('click', () => {
+            const container = document.getElementById('banners-container');
+            const newBanner = document.createElement('div');
+            newBanner.className = 'banner bg-gray-50 p-4 rounded-md mb-4';
+            newBanner.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Title</label>
+                        <input type="text" name="banners[][title]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Subtitle</label>
+                        <input type="text" name="banners[][subtitle]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Image URL</label>
+                        <input type="text" name="banners[][image]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Banner Link</label>
+                        <input type="text" name="banners[][link]" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <button type="button" class="remove-banner text-red-600 text-sm hover:text-red-800">
+                    <i class="fas fa-trash mr-1"></i> Remove Banner
+                </button>
+            `;
+            container.appendChild(newBanner);
+            
+            // Add event listener to the remove button
+            newBanner.querySelector('.remove-banner').addEventListener('click', () => {
+                newBanner.remove();
+            });
+        });
+        
+        // Add event listeners to existing remove buttons
+        document.querySelectorAll('.remove-shipping-method').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.shipping-method').remove();
+            });
+        });
+        
+        document.querySelectorAll('.remove-banner').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.banner').remove();
+            });
+        });
+    </script>
+</body>
+</html>
